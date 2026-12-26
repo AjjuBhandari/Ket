@@ -1,0 +1,22 @@
+name: keygen
+on:
+  workflow_dispatch:
+    inputs:
+      password:
+        description: 'keystore password (min 6 chars)'
+        required: true
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - run: |
+          keytool -genkeypair -v -keystore release.jks -alias freebuy \
+            -keyalg RSA -keysize 2048 -validity 10950 \
+            -storepass "${{ inputs.password }}" -keypass "${{ inputs.password }}" \
+            -dname "CN=FreeBuy, O=FreeBuy, C=US"
+          echo "----- copy everything below into KEYSTORE_B64 -----"
+          base64 -w0 release.jks
+      - uses: actions/upload-artifact@v4
+        with: { name: keystore, path: release.jks }
